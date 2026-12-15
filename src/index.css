@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-surface-canvas text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-700;
+  }
+}
