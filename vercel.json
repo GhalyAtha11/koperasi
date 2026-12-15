@@ -5,5 +5,5 @@
       "destination": "/index.html"
     }
   ],
-  "ignoreCommand": "git log -1 --pretty=%B | grep -q \"\\[deploy\\]\""
+  "ignoreCommand": "if git log -1 --pretty=%B | grep -q \"\\[deploy\\]\"; then exit 1; else exit 0; fi"
 }
