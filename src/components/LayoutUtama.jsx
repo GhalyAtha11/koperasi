@@ -16,49 +16,42 @@ const MENU_ITEMS = [
   {
     id: 'warga',
     label: 'Data Warga',
-    kode: '1',
     icon: Users,
     grup: 'Master & Input',
   },
   {
     id: 'simpanan',
     label: 'Input Simpanan',
-    kode: '2–3',
     icon: PiggyBank,
     grup: 'Master & Input',
   },
   {
     id: 'pinjaman',
     label: 'Input Pinjaman',
-    kode: '4',
     icon: HandCoins,
     grup: 'Master & Input',
   },
   {
     id: 'cicilan',
     label: 'Catatan Cicilan',
-    kode: '5',
     icon: ReceiptText,
     grup: 'Pembukuan & Laporan',
   },
   {
     id: 'pokok-wajib',
     label: 'Pokok + Wajib',
-    kode: '6',
     icon: WalletCards,
     grup: 'Pembukuan & Laporan',
   },
   {
     id: 'sukarela',
     label: 'Simpanan Sukarela',
-    kode: '7',
     icon: Coins,
     grup: 'Pembukuan & Laporan',
   },
   {
     id: 'jasa-pinjaman',
     label: 'Jasa Pinjaman',
-    kode: '8',
     icon: Percent,
     grup: 'Pembukuan & Laporan',
   },
@@ -121,29 +114,18 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
                           setMenuAktif(item.id);
                           setSidebarTerbuka(false);
                         }}
-                        className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left text-[13px] transition ${
+                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-[13px] transition ${
                           aktif
                             ? 'bg-indigo-50/90 text-indigo-700 font-semibold ring-1 ring-inset ring-indigo-200/80'
                             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
                         }`}
                       >
-                        <span className="flex items-center gap-2.5 min-w-0">
-                          <Icon
-                            className={`w-4 h-4 shrink-0 ${
-                              aktif ? 'text-indigo-600' : 'text-slate-400'
-                            }`}
-                          />
-                          <span className="truncate">{item.label}</span>
-                        </span>
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded-md font-semibold angka-tabular ${
-                            aktif
-                              ? 'bg-indigo-100 text-indigo-800'
-                              : 'bg-slate-100 text-slate-500'
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            aktif ? 'text-indigo-600' : 'text-slate-400'
                           }`}
-                        >
-                          {item.kode}
-                        </span>
+                        />
+                        <span className="truncate">{item.label}</span>
                       </button>
                     </li>
                   );
@@ -198,14 +180,9 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-indigo-600 uppercase tracking-wider">
-                {menuTerpilih.grup} • Menu {menuTerpilih.kode}
-              </div>
-              <h1 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">
-                {menuTerpilih.label}
-              </h1>
-            </div>
+            <h1 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">
+              {menuTerpilih.label}
+            </h1>
           </div>
 
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70 shrink-0">

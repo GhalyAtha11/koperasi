@@ -232,14 +232,14 @@ export default function Menu2Simpanan({ refreshKey, onDataBerubah }) {
 
       {/* GRID 2 KOLOM: SIMPANAN WAJIB & SIMPANAN SUKARELA */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* MENU 2: SIMPANAN WAJIB */}
+        {/* SIMPANAN WAJIB */}
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <PiggyBank className="w-4 h-4" />
             </div>
             <h3 className="text-sm font-semibold text-slate-900">
-              Simpanan Wajib (Menu 2)
+              Simpanan Wajib
             </h3>
           </div>
 
@@ -256,7 +256,7 @@ export default function Menu2Simpanan({ refreshKey, onDataBerubah }) {
                 >
                   {NAMA_BULAN.map((namaBln, idx) => (
                     <option key={namaBln} value={idx + 1}>
-                      {idx + 1} - {namaBln}
+                      {namaBln}
                     </option>
                   ))}
                 </select>
@@ -306,14 +306,14 @@ export default function Menu2Simpanan({ refreshKey, onDataBerubah }) {
           </form>
         </div>
 
-        {/* MENU 3: SIMPANAN SUKARELA */}
+        {/* SIMPANAN SUKARELA */}
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <Coins className="w-4 h-4" />
             </div>
             <h3 className="text-sm font-semibold text-slate-900">
-              Simpanan Sukarela (Menu 3)
+              Simpanan Sukarela
             </h3>
           </div>
 
