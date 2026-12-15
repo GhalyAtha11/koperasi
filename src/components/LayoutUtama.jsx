@@ -39,13 +39,13 @@ const MENU_ITEMS = [
   },
   {
     id: 'pokok-wajib',
-    label: 'Pokok + Wajib',
+    label: 'Simpanan Pokok & Wajib',
     icon: WalletCards,
     grup: 'Pembukuan & Laporan',
   },
   {
     id: 'sukarela',
-    label: 'Simpanan Sukarela',
+    label: 'Jasa Sukarela',
     icon: Coins,
     grup: 'Pembukuan & Laporan',
   },

@@ -345,7 +345,7 @@ export default function Menu6CatatanPokokWajib({ refreshKey }) {
               <Calendar className="w-4 h-4" />
             </div>
             <h2 className="text-sm font-semibold text-slate-900">
-              Card 1 — Bulanan
+              Bulanan
             </h2>
           </div>
 
@@ -559,7 +559,7 @@ export default function Menu6CatatanPokokWajib({ refreshKey }) {
               <Layers className="w-4 h-4" />
             </div>
             <h2 className="text-sm font-semibold text-slate-900">
-              Card 2 — Multi-Tahun
+              Tahunan
             </h2>
           </div>
 
