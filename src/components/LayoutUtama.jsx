@@ -73,19 +73,19 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
   const grupMenu = ['Master & Input', 'Pembukuan & Laporan'];
 
   const renderIsiSidebar = () => (
-    <div className="flex flex-col h-full bg-white border-r border-slate-200 select-none">
-      {/* Brand / Identitas Sistem */}
+    <div className="flex flex-col h-full bg-white border-r border-slate-200/90 select-none">
+      {/* Brand */}
       <div className="px-4 py-4 border-b border-slate-100 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
             <Building2 className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-slate-900 truncate">
+            <div className="text-sm font-bold text-slate-900 tracking-tight truncate">
               Koperasi RT 1–6
             </div>
-            <div className="text-[11px] text-slate-500 truncate">
-              Sistem Pembukuan Pengurus
+            <div className="text-[11px] font-medium text-slate-500 truncate">
+              Pembukuan Pengurus
             </div>
           </div>
         </div>
@@ -106,7 +106,7 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
           const items = MENU_ITEMS.filter((m) => m.grup === namaGrup);
           return (
             <div key={namaGrup}>
-              <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 {namaGrup}
               </div>
               <ul className="space-y-1">
@@ -121,24 +121,24 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
                           setMenuAktif(item.id);
                           setSidebarTerbuka(false);
                         }}
-                        className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-left text-sm transition ${
+                        className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left text-[13px] transition ${
                           aktif
-                            ? 'bg-brand-50 text-brand-700 font-semibold border border-brand-200/70'
-                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border border-transparent'
+                            ? 'bg-indigo-50/90 text-indigo-700 font-semibold ring-1 ring-inset ring-indigo-200/80'
+                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
                         }`}
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           <Icon
                             className={`w-4 h-4 shrink-0 ${
-                              aktif ? 'text-brand-600' : 'text-slate-400'
+                              aktif ? 'text-indigo-600' : 'text-slate-400'
                             }`}
                           />
                           <span className="truncate">{item.label}</span>
                         </span>
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
+                          className={`text-[10px] px-1.5 py-0.5 rounded-md font-semibold angka-tabular ${
                             aktif
-                              ? 'bg-brand-100 text-brand-800'
+                              ? 'bg-indigo-100 text-indigo-800'
                               : 'bg-slate-100 text-slate-500'
                           }`}
                         >
@@ -154,21 +154,18 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
         })}
       </nav>
 
-      {/* Info Footer Sidebar */}
-      <div className="p-3 border-t border-slate-200 bg-slate-50/60">
-        <div className="rounded-lg bg-white border border-slate-200/80 px-3 py-2.5 text-[11px] text-slate-600 space-y-1">
-          <div className="font-semibold text-slate-800">Mode Pengurus</div>
-          <div>Cakupan 6 RT • Akses online kapan saja</div>
-          <div className="text-slate-400">
-            Denda masuk Kas Denda • Jasa pinjaman 20%
-          </div>
+      {/* Footer Ringkas */}
+      <div className="p-3 border-t border-slate-200/80 bg-slate-50/70">
+        <div className="rounded-xl bg-white border border-slate-200/80 px-3 py-2 text-[11px] text-slate-500 flex items-center justify-between">
+          <span className="font-semibold text-slate-700">Pengurus</span>
+          <span>RT 1–6</span>
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex">
+    <div className="min-h-screen bg-[#f4f6f9] text-slate-800 flex">
       {/* Sidebar Desktop */}
       <aside className="hidden lg:block w-64 shrink-0 fixed inset-y-0 left-0 z-30">
         {renderIsiSidebar()}
@@ -178,7 +175,7 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
       {sidebarTerbuka && (
         <div className="fixed inset-0 z-40 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-slate-900/35 backdrop-blur-[1px]"
             onClick={() => setSidebarTerbuka(false)}
           />
           <div className="relative w-64 max-w-[80vw] h-full z-10">
@@ -190,33 +187,31 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
       {/* Area Konten Utama */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Topbar */}
-        <header className="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarTerbuka(true)}
-              className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+              className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
               aria-label="Buka menu"
             >
               <Menu className="w-5 h-5" />
             </button>
 
             <div className="min-w-0">
-              <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-                Menu {menuTerpilih.kode}
+              <div className="text-[11px] font-semibold text-indigo-600 uppercase tracking-wider">
+                {menuTerpilih.grup} • Menu {menuTerpilih.kode}
               </div>
-              <h1 className="text-base sm:text-lg font-semibold text-slate-900 truncate">
+              <h1 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">
                 {menuTerpilih.label}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200/70">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-600" />
-              Koperasi • Online
-            </span>
-          </div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70 shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
+            Online
+          </span>
         </header>
 
         {/* Isi Halaman */}

@@ -1,18 +1,14 @@
-import { Search, RotateCcw } from 'lucide-react';
-import { DAFTAR_RT } from '../utils/format';
-
 export default function FilterWarga({
   daftarWarga = [],
   rtTerpilih = '',
   onChangeRt,
   kataKunci = '',
   onChangeKataKunci,
-  wargaTerpilihId = '',
-  onChangeWargaTerpilih,
-  tampilkanDropdownWarga = false,
-  labelDropdownWarga = 'Pilih Warga',
-  wajibPilihWarga = false,
-  placeholderSearch = 'Cari nama warga...',
+  wargaTerpilih = '',
+  onChangeWarga,
+  tampilkanDropdownWarga = true,
+  labelWarga = 'Warga',
+  placeholderWarga = '-- Pilih Warga --',
 }) {
   const wargaTersaring = daftarWarga.filter((w) => {
     const cocokRt = rtTerpilih === '' || Number(w.rt) === Number(rtTerpilih);
@@ -25,68 +21,61 @@ export default function FilterWarga({
   const handleReset = () => {
     if (onChangeRt) onChangeRt('');
     if (onChangeKataKunci) onChangeKataKunci('');
-    if (onChangeWargaTerpilih) onChangeWargaTerpilih('');
+    if (onChangeWarga) onChangeWarga('');
   };
 
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-        {/* Filter RT 1 - 6 */}
-        <div className={tampilkanDropdownWarga ? 'sm:col-span-3' : 'sm:col-span-4'}>
-          <label className="block text-xs font-medium text-slate-600 mb-1">
-            Filter RT
-          </label>
-          <select
-            value={rtTerpilih}
-            onChange={(e) => {
-              if (onChangeRt) onChangeRt(e.target.value);
-              if (onChangeWargaTerpilih) onChangeWargaTerpilih('');
-            }}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15"
-          >
-            <option value="">Semua RT (1 - 6)</option>
-            {DAFTAR_RT.map((rt) => (
-              <option key={rt} value={rt}>
-                RT {rt}
-              </option>
-            ))}
-          </select>
-        </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+      <div className="lg:col-span-3">
+        <label className="block text-xs font-medium text-slate-700 mb-1">
+          RT
+        </label>
+        <select
+          value={rtTerpilih}
+          onChange={(e) => {
+            if (onChangeRt) onChangeRt(e.target.value);
+            if (onChangeWarga) onChangeWarga('');
+          }}
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        >
+          <option value="">Semua RT</option>
+          {[1, 2, 3, 4, 5, 6].map((no) => (
+            <option key={no} value={no}>
+              RT {no}
+            </option>
+          ))}
+        </select>
+      </div>
 
-        {/* Filter Search Nama */}
-        <div className={tampilkanDropdownWarga ? 'sm:col-span-4' : 'sm:col-span-6'}>
-          <label className="block text-xs font-medium text-slate-600 mb-1">
-            Cari Nama Warga
-          </label>
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={kataKunci}
-              onChange={(e) => onChangeKataKunci && onChangeKataKunci(e.target.value)}
-              placeholder={placeholderSearch}
-              className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15"
-            />
-          </div>
-        </div>
+      <div className="lg:col-span-4">
+        <label className="block text-xs font-medium text-slate-700 mb-1">
+          Cari Nama
+        </label>
+        <input
+          type="text"
+          value={kataKunci}
+          onChange={(e) => {
+            if (onChangeKataKunci) onChangeKataKunci(e.target.value);
+          }}
+          placeholder="Nama warga..."
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        />
+      </div>
 
-        {/* Dropdown Pilih Warga (Opsional) */}
-        {tampilkanDropdownWarga && (
-          <div className="sm:col-span-5">
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              {labelDropdownWarga} {wajibPilihWarga && <span className="text-rose-500">*</span>}
+      {tampilkanDropdownWarga ? (
+        <>
+          <div className="lg:col-span-3">
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              {labelWarga}
             </label>
             <select
-              value={wargaTerpilihId}
-              onChange={(e) =>
-                onChangeWargaTerpilih && onChangeWargaTerpilih(e.target.value)
-              }
-              required={wajibPilihWarga}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15"
+              value={wargaTerpilih}
+              onChange={(e) => {
+                if (onChangeWarga) onChangeWarga(e.target.value);
+              }}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             >
-              <option value="">
-                -- Pilih Warga ({wargaTersaring.length} tersedia) --
-              </option>
+              <option value="">{placeholderWarga}</option>
               {wargaTersaring.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.nama} (RT {w.rt})
@@ -94,23 +83,28 @@ export default function FilterWarga({
               ))}
             </select>
           </div>
-        )}
 
-        {/* Tombol Reset Filter saat tidak ada dropdown warga */}
-        {!tampilkanDropdownWarga && (
-          <div className="sm:col-span-2 flex items-end">
+          <div className="lg:col-span-2">
             <button
               type="button"
               onClick={handleReset}
-              title="Reset Filter"
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 transition"
+              className="w-full rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium px-3 py-2.5 transition"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
               Reset
             </button>
           </div>
-        )}
-      </div>
+        </>
+      ) : (
+        <div className="lg:col-span-5 flex items-end">
+          <button
+            type="button"
+            onClick={handleReset}
+            className="w-full sm:w-auto rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium px-4 py-2.5 transition"
+          >
+            Reset Filter
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,13 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { Percent, FileDown, AlertCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import FilterWarga from '../components/FilterWarga';
+import { exportLaporanPdf } from '../utils/exportPdf';
 import { formatRupiah, formatTitik } from '../utils/format';
 
 const BULAN_ANGKA = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-const PERSEN_JASA_PINJAMAN = 20; // Jasa Pinjaman = 20% x Total
+const BULAN_SINGKAT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Ags',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+const PERSEN_JASA_PINJAMAN = 20;
 
 export default function Menu8JasaPinjaman({ refreshKey }) {
   const tahunSekarang = new Date().getFullYear();
@@ -16,8 +29,8 @@ export default function Menu8JasaPinjaman({ refreshKey }) {
   const [daftarPinjaman, setDaftarPinjaman] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pesanError, setPesanError] = useState('');
+  const [sedangExport, setSedangExport] = useState(false);
 
-  // Filter utama
   const [periodeTahun, setPeriodeTahun] = useState(String(tahunSekarang));
   const [rtFilter, setRtFilter] = useState('');
   const [cariNama, setCariNama] = useState('');
@@ -60,7 +73,6 @@ export default function Menu8JasaPinjaman({ refreshKey }) {
     return Array.from(setThn).sort((a, b) => a - b);
   }, [daftarPinjaman, tahunSekarang]);
 
-  // Susun baris semua warga (difilter RT & Nama), kolom bulan 1..12, Total, dan Jasa Pinjaman (20% x Total)
   const rowsWarga = useMemo(() => {
     const thnAngka = Number(periodeTahun) || tahunSekarang;
 
@@ -115,135 +127,133 @@ export default function Menu8JasaPinjaman({ refreshKey }) {
     return { perBulan, total, jasaPinjaman };
   }, [rowsWarga]);
 
-  const handleExportPdf = () => {
-    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-    doc.setFontSize(13);
-    doc.text(
-      `Catatan Jasa Pinjaman (Bulan 1-12) - Tahun ${periodeTahun}`,
-      14,
-      14
-    );
-    doc.setFontSize(9);
-    doc.text(
-      `Jasa Pinjaman = ${PERSEN_JASA_PINJAMAN}% x Total | Filter RT: ${
-        rtFilter ? `RT ${rtFilter}` : 'Semua RT (1-6)'
-      }`,
-      14,
-      20
-    );
-
-    const head = [
-      [
-        'No',
-        'Nama',
-        'RT',
-        ...BULAN_ANGKA.map((b) => `Bln ${b}`),
-        'Total',
-        `Jasa Pinjaman (${PERSEN_JASA_PINJAMAN}%)`,
-      ],
-    ];
-
-    const body = rowsWarga.map((r, idx) => [
-      idx + 1,
-      r.warga.nama,
-      `RT ${r.warga.rt}`,
-      ...BULAN_ANGKA.map((b) => formatTitik(r.perBulan[b] || 0)),
-      formatTitik(r.total),
-      formatTitik(r.jasaPinjaman),
-    ]);
-
-    body.push([
-      '',
-      'TOTAL',
-      '',
-      ...BULAN_ANGKA.map((b) => formatTitik(ringkasanTotal.perBulan[b] || 0)),
-      formatTitik(ringkasanTotal.total),
-      formatTitik(ringkasanTotal.jasaPinjaman),
-    ]);
-
-    autoTable(doc, {
-      head,
-      body,
-      startY: 24,
-      styles: { fontSize: 7.5, cellPadding: 1.8 },
-      headStyles: { fillColor: [37, 98, 92] },
-    });
-
-    doc.save(`catatan-jasa-pinjaman-${periodeTahun}.pdf`);
+  const handleExportPdf = async () => {
+    setSedangExport(true);
+    try {
+      await exportLaporanPdf({
+        judulLaporan: 'Rekapitulasi Jasa Pinjaman',
+        namaMenu: 'jasa-pinjaman',
+        rtFilter,
+        bulan: 'semua',
+        tahun: periodeTahun,
+        orientation: 'landscape',
+        head: [
+          [
+            'No',
+            'Nama',
+            'RT',
+            ...BULAN_SINGKAT,
+            'Total',
+            `Jasa (${PERSEN_JASA_PINJAMAN}%)`,
+          ],
+        ],
+        body: [
+          ...rowsWarga.map((r, idx) => [
+            idx + 1,
+            r.warga.nama,
+            `RT ${r.warga.rt}`,
+            ...BULAN_ANGKA.map((b) => formatTitik(r.perBulan[b] || 0)),
+            formatTitik(r.total),
+            formatTitik(r.jasaPinjaman),
+          ]),
+          [
+            '',
+            'TOTAL',
+            '',
+            ...BULAN_ANGKA.map((b) => formatTitik(ringkasanTotal.perBulan[b] || 0)),
+            formatTitik(ringkasanTotal.total),
+            formatTitik(ringkasanTotal.jasaPinjaman),
+          ],
+        ],
+        columnStyles: {
+          0: { halign: 'center', cellWidth: 8 },
+          1: { halign: 'left' },
+          2: { halign: 'center', cellWidth: 12 },
+          3: { halign: 'right' },
+          4: { halign: 'right' },
+          5: { halign: 'right' },
+          6: { halign: 'right' },
+          7: { halign: 'right' },
+          8: { halign: 'right' },
+          9: { halign: 'right' },
+          10: { halign: 'right' },
+          11: { halign: 'right' },
+          12: { halign: 'right' },
+          13: { halign: 'right' },
+          14: { halign: 'right' },
+          15: { halign: 'right' },
+          16: { halign: 'right' },
+        },
+      });
+    } finally {
+      setSedangExport(false);
+    }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {pesanError && (
-        <div className="flex items-start gap-2.5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800">
-          <AlertCircle className="w-4 h-4 text-rose-600 mt-0.5 shrink-0" />
+        <div className="flex items-center gap-2 rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-sm text-rose-800">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
           <span>{pesanError}</span>
         </div>
       )}
 
-      {/* CARD FILTER & RINGKASAN */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-card p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+      <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-4 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <Percent className="w-4 h-4" />
             </div>
-            <div>
-              <h2 className="text-sm font-semibold text-slate-900">
-                Catatan Jasa Pinjaman Warga
-              </h2>
-              <p className="text-xs text-slate-500">
-                Menampilkan semua warga • Kolom bulan 1–12 • Jasa Pinjaman ={' '}
-                {PERSEN_JASA_PINJAMAN}% &times; Total
-              </p>
-            </div>
+            <h2 className="text-sm font-semibold text-slate-900">
+              Jasa Pinjaman
+            </h2>
           </div>
 
           <button
             type="button"
+            disabled={sedangExport}
             onClick={handleExportPdf}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium px-3.5 py-2 transition shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-medium px-3.5 py-2 transition shadow-sm"
           >
             <FileDown className="w-3.5 h-3.5" />
-            Eksport PDF
+            <span>{sedangExport ? 'Mengekspor...' : 'Eksport PDF'}</span>
           </button>
         </div>
 
-        {/* 2 Kartu Metrik Utama */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-4 py-3">
-            <div className="text-[11px] font-medium text-slate-600">
-              Total Pinjaman Tahun {periodeTahun}
+          <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3">
+            <div className="text-xs text-slate-500">
+              Total Pinjaman ({periodeTahun})
             </div>
-            <div className="text-base font-bold text-slate-900 mt-0.5">
+            <div className="text-base font-bold text-slate-900 angka-tabular mt-0.5">
               {formatRupiah(ringkasanTotal.total)}
             </div>
           </div>
 
-          <div className="rounded-xl bg-brand-50/75 border border-brand-200/80 px-4 py-3">
-            <div className="text-[11px] font-medium text-brand-700">
-              Total Jasa Pinjaman ({PERSEN_JASA_PINJAMAN}% &times; Total)
+          <div className="rounded-xl bg-indigo-50/70 border border-indigo-200/80 px-4 py-3">
+            <div className="text-xs text-indigo-700">
+              Jasa Pinjaman ({PERSEN_JASA_PINJAMAN}%)
             </div>
-            <div className="text-base font-bold text-brand-800 mt-0.5">
+            <div className="text-base font-bold text-indigo-800 angka-tabular mt-0.5">
               {formatRupiah(ringkasanTotal.jasaPinjaman)}
             </div>
           </div>
         </div>
 
-        {/* Filter Periode Tahun, RT & Nama */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
           <div>
             <label
               htmlFor="periode-tahun-jasa"
-              className="block text-xs font-medium text-slate-600 mb-1"
+              className="block text-xs font-medium text-slate-700 mb-1"
             >
-              Pilih Periode Tahun
+              Periode Tahun
             </label>
             <select
               id="periode-tahun-jasa"
               value={periodeTahun}
               onChange={(e) => setPeriodeTahun(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             >
               {opsiTahun.map((thn) => (
                 <option key={thn} value={thn}>
@@ -266,50 +276,54 @@ export default function Menu8JasaPinjaman({ refreshKey }) {
         </div>
       </div>
 
-      {/* CARD TABEL CATATAN JASA PINJAMAN */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-900">
-            Rekapitulasi Jasa Pinjaman ({rowsWarga.length} warga)
+            Rekapitulasi ({rowsWarga.length})
           </h3>
         </div>
 
         <div className="overflow-x-auto">
           {loading ? (
-            <div className="p-8 text-center text-sm text-slate-500">
-              Memuat catatan jasa pinjaman...
+            <div className="p-6 text-center text-sm text-slate-500">
+              Memuat...
             </div>
           ) : rowsWarga.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">
-              Belum ada data warga yang sesuai filter.
+            <div className="p-6 text-center text-sm text-slate-500">
+              Tidak ada data warga.
             </div>
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th className="py-3 px-3 sticky left-0 bg-slate-50 z-10">Nama</th>
-                  <th className="py-3 px-2.5 text-center">RT</th>
-                  {BULAN_ANGKA.map((b) => (
+                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="py-2.5 px-3">Nama</th>
+                  <th className="py-2.5 px-2 text-center">RT</th>
+                  {BULAN_ANGKA.map((b, idx) => (
                     <th
                       key={b}
-                      className="py-3 px-2.5 text-right whitespace-nowrap"
+                      className="py-2.5 px-2 text-right whitespace-nowrap"
                     >
-                      Bln {b}
+                      {BULAN_SINGKAT[idx]}
                     </th>
                   ))}
-                  <th className="py-3 px-3 text-right whitespace-nowrap">Total</th>
-                  <th className="py-3 px-3 text-right whitespace-nowrap">
-                    Jasa Pinjaman ({PERSEN_JASA_PINJAMAN}%)
+                  <th className="py-2.5 px-2.5 text-right whitespace-nowrap">
+                    Total
+                  </th>
+                  <th className="py-2.5 px-3 text-right whitespace-nowrap">
+                    Jasa ({PERSEN_JASA_PINJAMAN}%)
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                 {rowsWarga.map((row) => (
                   <tr key={row.warga.id} className="hover:bg-slate-50/80 transition">
-                    <td className="py-2.5 px-3 font-medium text-slate-900 whitespace-nowrap sticky left-0 bg-white">
+                    <td
+                      title={row.warga.nama}
+                      className="py-2.5 px-3 font-medium text-slate-900 max-w-[170px] truncate"
+                    >
                       {row.warga.nama}
                     </td>
-                    <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
+                    <td className="py-2.5 px-2 text-center whitespace-nowrap">
                       <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-slate-100 text-slate-700">
                         RT {row.warga.rt}
                       </span>
@@ -319,7 +333,7 @@ export default function Menu8JasaPinjaman({ refreshKey }) {
                       return (
                         <td
                           key={b}
-                          className={`py-2.5 px-2.5 text-right whitespace-nowrap ${
+                          className={`py-2.5 px-2 text-right angka-tabular whitespace-nowrap ${
                             nominalBln > 0
                               ? 'text-slate-800 font-medium'
                               : 'text-slate-400'
@@ -329,31 +343,30 @@ export default function Menu8JasaPinjaman({ refreshKey }) {
                         </td>
                       );
                     })}
-                    <td className="py-2.5 px-3 text-right font-semibold text-slate-900 whitespace-nowrap">
+                    <td className="py-2.5 px-2.5 text-right font-semibold text-slate-900 angka-tabular whitespace-nowrap">
                       {formatRupiah(row.total)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-semibold text-brand-700 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-right font-semibold text-indigo-700 angka-tabular whitespace-nowrap">
                       {formatRupiah(row.jasaPinjaman)}
                     </td>
                   </tr>
                 ))}
 
-                {/* Baris Total */}
                 <tr className="bg-slate-50 font-semibold text-slate-900 border-t-2 border-slate-200">
-                  <td className="py-3 px-3 sticky left-0 bg-slate-50">Total</td>
-                  <td className="py-3 px-2.5 text-center">-</td>
+                  <td className="py-2.5 px-3">Total</td>
+                  <td className="py-2.5 px-2 text-center">-</td>
                   {BULAN_ANGKA.map((b) => (
                     <td
                       key={b}
-                      className="py-3 px-2.5 text-right text-xs whitespace-nowrap"
+                      className="py-2.5 px-2 text-right text-xs angka-tabular whitespace-nowrap"
                     >
                       {formatTitik(ringkasanTotal.perBulan[b] || 0)}
                     </td>
                   ))}
-                  <td className="py-3 px-3 text-right whitespace-nowrap">
+                  <td className="py-2.5 px-2.5 text-right angka-tabular whitespace-nowrap">
                     {formatRupiah(ringkasanTotal.total)}
                   </td>
-                  <td className="py-3 px-3 text-right text-brand-700 whitespace-nowrap">
+                  <td className="py-2.5 px-3 text-right text-indigo-700 angka-tabular whitespace-nowrap">
                     {formatRupiah(ringkasanTotal.jasaPinjaman)}
                   </td>
                 </tr>

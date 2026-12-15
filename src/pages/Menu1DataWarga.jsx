@@ -22,23 +22,18 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
   const [loading, setLoading] = useState(true);
   const [menyimpan, setMenyimpan] = useState(false);
 
-  // Default simpanan pokok dari pengaturan_koperasi (fallback 100.000)
   const [defaultPokok, setDefaultPokok] = useState(100000);
 
-  // State form input warga baru
   const [nama, setNama] = useState('');
   const [rt, setRt] = useState('1');
   const [simpananPokokText, setSimpananPokokText] = useState('100.000');
 
-  // State filter daftar warga
   const [filterRt, setFilterRt] = useState('');
   const [kataKunci, setKataKunci] = useState('');
 
-  // State reset / kosongkan data
   const [konfirmasiReset, setKonfirmasiReset] = useState('');
   const [sedangReset, setSedangReset] = useState(false);
 
-  // Notifikasi
   const [pesanSukses, setPesanSukses] = useState('');
   const [pesanError, setPesanError] = useState('');
 
@@ -66,7 +61,7 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
     }
 
     if (resWarga.error) {
-      setPesanError(`Gagal memuat data warga: ${resWarga.error.message}`);
+      setPesanError(`Gagal memuat data: ${resWarga.error.message}`);
     } else {
       setDaftarWarga(resWarga.data || []);
     }
@@ -98,7 +93,7 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
     }
 
     if (!DAFTAR_RT.includes(rtAngka)) {
-      setPesanError('RT harus berada di antara 1 sampai 6.');
+      setPesanError('RT harus 1 sampai 6.');
       return;
     }
 
@@ -120,14 +115,14 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
     setMenyimpan(false);
 
     if (error) {
-      setPesanError(`Gagal menyimpan warga: ${error.message}`);
+      setPesanError(`Gagal menyimpan: ${error.message}`);
       return;
     }
 
     setPesanSukses(
-      `Warga "${data.nama}" (RT ${data.rt}) berhasil ditambahkan dengan simpanan pokok ${formatRupiah(
+      `${data.nama} (RT ${data.rt}) tersimpan • Pokok ${formatRupiah(
         data.simpanan_pokok
-      )}.`
+      )}`
     );
     setNama('');
     setSimpananPokokText(formatTitik(defaultPokok));
@@ -136,21 +131,16 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
   };
 
   const handleResetData = async (mode) => {
-    // mode: 'transaksi' | 'semua'
     setPesanError('');
     setPesanSukses('');
 
     if (konfirmasiReset.trim().toUpperCase() !== 'RESET') {
-      setPesanError(
-        'Ketik kata RESET terlebih dahulu untuk mengonfirmasi penghapusan data.'
-      );
+      setPesanError('Ketik RESET terlebih dahulu.');
       return;
     }
 
     setSedangReset(true);
 
-    // Urutan hapus memperhatikan foreign key:
-    // cicilan -> pinjaman -> simpanan_wajib -> simpanan_sukarela -> kas_denda -> warga
     const langkahHapus = [
       supabase.from('cicilan').delete().not('id', 'is', null),
       supabase.from('pinjaman').delete().not('id', 'is', null),
@@ -168,15 +158,15 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
 
     const errorPertama = hasil.find((res) => res.error)?.error;
     if (errorPertama) {
-      setPesanError(`Gagal mereset data: ${errorPertama.message}`);
+      setPesanError(`Gagal reset: ${errorPertama.message}`);
       return;
     }
 
     setKonfirmasiReset('');
     setPesanSukses(
       mode === 'semua'
-        ? 'Seluruh data warga dan transaksi berhasil dikosongkan. Sistem siap diisi data asli.'
-        : 'Seluruh data transaksi (simpanan, pinjaman, cicilan, denda) berhasil dikosongkan. Data warga tetap tersimpan.'
+        ? 'Semua data warga dan transaksi dikosongkan.'
+        : 'Semua data transaksi dikosongkan.'
     );
 
     await muatPengaturanDanWarga();
@@ -202,57 +192,60 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
   const resetTerbuka = konfirmasiReset.trim().toUpperCase() === 'RESET';
 
   return (
-    <div className="space-y-6">
-      {/* Notifikasi */}
+    <div className="space-y-4">
       {pesanSukses && (
-        <div className="flex items-start gap-2.5 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+        <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-sm text-emerald-800">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>{pesanSukses}</span>
         </div>
       )}
 
       {pesanError && (
-        <div className="flex items-start gap-2.5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800">
-          <AlertCircle className="w-4 h-4 text-rose-600 mt-0.5 shrink-0" />
+        <div className="flex items-center gap-2 rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-sm text-rose-800">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
           <span>{pesanError}</span>
         </div>
       )}
 
-      {/* CARD 1: FORM INPUT WARGA BARU */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center">
-            <UserPlus className="w-4 h-4" />
-          </div>
-          <div>
+      {/* FORM INPUT WARGA */}
+      <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <UserPlus className="w-4 h-4" />
+            </div>
             <h2 className="text-sm font-semibold text-slate-900">
-              Tambah Data Warga Baru
+              Tambah Warga
             </h2>
-            <p className="text-xs text-slate-500">
-              Simpanan pokok default {formatRupiah(defaultPokok)} (bisa disesuaikan saat input)
-            </p>
+          </div>
+
+          <div className="text-xs text-slate-500">
+            Total Pokok:{' '}
+            <strong className="text-indigo-700 font-semibold angka-tabular">
+              {formatRupiah(totalSimpananPokok)}
+            </strong>
           </div>
         </div>
 
         <form
           onSubmit={handleTambahWarga}
-          className="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
+          className="p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
         >
           <div className="md:col-span-5">
             <label
               htmlFor="nama-warga"
               className="block text-xs font-medium text-slate-700 mb-1"
             >
-              Nama Lengkap Warga <span className="text-rose-500">*</span>
+              Nama
             </label>
             <input
               id="nama-warga"
               type="text"
               value={nama}
               onChange={(e) => setNama(e.target.value)}
-              placeholder="Contoh: Budi Santoso"
+              placeholder="Nama warga"
               required
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
 
@@ -261,13 +254,13 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
               htmlFor="rt-warga"
               className="block text-xs font-medium text-slate-700 mb-1"
             >
-              RT <span className="text-rose-500">*</span>
+              RT
             </label>
             <select
               id="rt-warga"
               value={rt}
               onChange={(e) => setRt(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             >
               {DAFTAR_RT.map((noRt) => (
                 <option key={noRt} value={noRt}>
@@ -294,8 +287,7 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
                 inputMode="numeric"
                 value={simpananPokokText}
                 onChange={handlePokokChange}
-                placeholder="100.000"
-                className="w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15"
+                className="w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-2 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
           </div>
@@ -304,7 +296,7 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
             <button
               type="submit"
               disabled={menyimpan}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 disabled:bg-brand-400 text-white text-sm font-medium px-4 py-2 transition shadow-xs"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white text-sm font-medium px-4 py-2 transition shadow-sm"
             >
               <UserPlus className="w-4 h-4" />
               <span>{menyimpan ? 'Menyimpan...' : 'Simpan'}</span>
@@ -313,35 +305,26 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
         </form>
       </div>
 
-      {/* CARD 2: DAFTAR WARGA TERDAFTAR */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      {/* DAFTAR WARGA */}
+      <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900">
-                Daftar Warga Terdaftar ({wargaTersaring.length} orang)
-              </h3>
-              <p className="text-xs text-slate-500">
-                Total simpanan pokok tampil:{' '}
-                <strong className="text-slate-700">
-                  {formatRupiah(totalSimpananPokok)}
-                </strong>
-              </p>
-            </div>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Daftar Warga ({wargaTersaring.length})
+            </h3>
           </div>
 
-          {/* Filter RT & Pencarian Nama */}
-          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <select
               aria-label="Filter RT"
               value={filterRt}
               onChange={(e) => setFilterRt(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:border-brand-500 focus:outline-none"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
             >
-              <option value="">Semua RT (1–6)</option>
+              <option value="">Semua RT</option>
               {DAFTAR_RT.map((noRt) => (
                 <option key={noRt} value={noRt}>
                   RT {noRt}
@@ -355,8 +338,8 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
                 type="text"
                 value={kataKunci}
                 onChange={(e) => setKataKunci(e.target.value)}
-                placeholder="Cari nama warga..."
-                className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-1.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
+                placeholder="Cari nama..."
+                className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-1.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
               />
             </div>
           </div>
@@ -364,41 +347,41 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
 
         <div className="overflow-x-auto">
           {loading ? (
-            <div className="p-8 text-center text-sm text-slate-500">
-              Memuat data warga...
+            <div className="p-6 text-center text-sm text-slate-500">
+              Memuat...
             </div>
           ) : wargaTersaring.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">
-              Belum ada data warga yang sesuai dengan filter.
+            <div className="p-6 text-center text-sm text-slate-500">
+              Tidak ada data warga.
             </div>
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th className="py-3 px-4 w-12">No</th>
-                  <th className="py-3 px-4">Nama Warga</th>
-                  <th className="py-3 px-4">RT</th>
-                  <th className="py-3 px-4 text-right">Simpanan Pokok</th>
-                  <th className="py-3 px-4 text-center">Status</th>
+                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th className="py-2.5 px-4 w-12">No</th>
+                  <th className="py-2.5 px-4">Nama</th>
+                  <th className="py-2.5 px-4 w-24">RT</th>
+                  <th className="py-2.5 px-4 text-right w-40">Simpanan Pokok</th>
+                  <th className="py-2.5 px-4 text-center w-28">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
                 {wargaTersaring.map((w, idx) => (
                   <tr key={w.id} className="hover:bg-slate-50/80 transition">
-                    <td className="py-3 px-4 text-xs text-slate-400">{idx + 1}</td>
-                    <td className="py-3 px-4 font-medium text-slate-900">
+                    <td className="py-2.5 px-4 text-xs text-slate-400">{idx + 1}</td>
+                    <td className="py-2.5 px-4 font-medium text-slate-900">
                       {w.nama}
                     </td>
-                    <td className="py-3 px-4">
+                    <td className="py-2.5 px-4">
                       <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">
                         RT {w.rt}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-right font-medium text-slate-800">
+                    <td className="py-2.5 px-4 text-right font-semibold text-slate-900">
                       {formatRupiah(w.simpanan_pokok)}
                     </td>
-                    <td className="py-3 px-4 text-center">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200/70">
+                    <td className="py-2.5 px-4 text-center">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80">
                         {w.status_aktif === false ? 'Nonaktif' : 'Aktif'}
                       </span>
                     </td>
@@ -410,65 +393,52 @@ export default function Menu1DataWarga({ refreshKey, onDataBerubah }) {
         </div>
       </div>
 
-      {/* CARD 3: RESET / KOSONGKAN DATA */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2.5">
+      {/* RESET DATA */}
+      <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center">
             <RotateCcw className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900">
-              Reset / Kosongkan Data
-            </h3>
-            <p className="text-xs text-slate-500">
-              Gunakan untuk membersihkan data dummy/trial sebelum memasukkan data pembukuan asli
-            </p>
-          </div>
+          <h3 className="text-sm font-semibold text-slate-900">Reset Data</h3>
         </div>
 
-        <div className="p-5 space-y-4">
-          <div className="max-w-sm">
+        <div className="p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="w-full sm:max-w-xs">
             <label
               htmlFor="konfirmasi-reset"
               className="block text-xs font-medium text-slate-700 mb-1"
             >
-              Ketik <span className="font-bold text-rose-700">RESET</span> untuk mengaktifkan tombol hapus
+              Ketik <span className="font-bold text-rose-700">RESET</span>
             </label>
             <input
               id="konfirmasi-reset"
               type="text"
               value={konfirmasiReset}
               onChange={(e) => setKonfirmasiReset(e.target.value)}
-              placeholder="Ketik RESET"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/15"
+              placeholder="RESET"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               disabled={sedangReset || !resetTerbuka}
               onClick={() => handleResetData('transaksi')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 disabled:bg-slate-100 disabled:border-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-amber-900 text-xs font-medium px-4 py-2.5 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 disabled:bg-slate-100 disabled:border-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-amber-900 text-xs font-medium px-3.5 py-2 transition"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>
-                {sedangReset ? 'Memproses...' : 'Kosongkan Transaksi Saja'}
-              </span>
+              <span>{sedangReset ? 'Memproses...' : 'Reset Transaksi'}</span>
             </button>
 
             <button
               type="button"
               disabled={sedangReset || !resetTerbuka}
               onClick={() => handleResetData('semua')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs font-medium px-4 py-2.5 transition shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs font-medium px-3.5 py-2 transition shadow-sm"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>
-                {sedangReset
-                  ? 'Mengosongkan...'
-                  : 'Kosongkan Semua Data (Warga + Transaksi)'}
-              </span>
+              <span>{sedangReset ? 'Mengosongkan...' : 'Reset Semua'}</span>
             </button>
           </div>
         </div>
