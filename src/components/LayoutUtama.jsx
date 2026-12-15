@@ -75,7 +75,7 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
           </div>
           <div className="min-w-0">
             <div className="text-sm font-bold text-slate-900 tracking-tight truncate">
-              Koperasi RT 1–6
+              Koperasi RW 031
             </div>
             <div className="text-[11px] font-medium text-slate-500 truncate">
               Pembukuan Pengurus
@@ -140,7 +140,6 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
       <div className="p-3 border-t border-slate-200/80 bg-slate-50/70">
         <div className="rounded-xl bg-white border border-slate-200/80 px-3 py-2 text-[11px] text-slate-500 flex items-center justify-between">
           <span className="font-semibold text-slate-700">Pengurus</span>
-          <span>RT 1–6</span>
         </div>
       </div>
     </div>
