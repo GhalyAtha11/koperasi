@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  LayoutDashboard,
   Users,
   PiggyBank,
   HandCoins,
@@ -7,12 +8,19 @@ import {
   WalletCards,
   Coins,
   Percent,
+  Calculator,
   Menu,
   X,
   Building2,
 } from 'lucide-react';
 
 const MENU_ITEMS = [
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    icon: LayoutDashboard,
+    grup: 'Ringkasan',
+  },
   {
     id: 'warga',
     label: 'Data Warga',
@@ -39,13 +47,13 @@ const MENU_ITEMS = [
   },
   {
     id: 'pokok-wajib',
-    label: 'Simpanan Pokok & Wajib',
+    label: 'Pokok + Wajib',
     icon: WalletCards,
     grup: 'Pembukuan & Laporan',
   },
   {
     id: 'sukarela',
-    label: 'Jasa Sukarela',
+    label: 'Simpanan Sukarela',
     icon: Coins,
     grup: 'Pembukuan & Laporan',
   },
@@ -53,6 +61,12 @@ const MENU_ITEMS = [
     id: 'jasa-pinjaman',
     label: 'Jasa Pinjaman',
     icon: Percent,
+    grup: 'Pembukuan & Laporan',
+  },
+  {
+    id: 'shu',
+    label: 'Pembagian Hasil Usaha',
+    icon: Calculator,
     grup: 'Pembukuan & Laporan',
   },
 ];
@@ -63,11 +77,10 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
   const menuTerpilih =
     MENU_ITEMS.find((item) => item.id === menuAktif) || MENU_ITEMS[0];
 
-  const grupMenu = ['Master & Input', 'Pembukuan & Laporan'];
+  const grupMenu = ['Ringkasan', 'Master & Input', 'Pembukuan & Laporan'];
 
   const renderIsiSidebar = () => (
     <div className="flex flex-col h-full bg-white border-r border-slate-200/90 select-none">
-      {/* Brand */}
       <div className="px-4 py-4 border-b border-slate-100 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -93,7 +106,6 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
         </button>
       </div>
 
-      {/* Daftar Menu */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
         {grupMenu.map((namaGrup) => {
           const items = MENU_ITEMS.filter((m) => m.grup === namaGrup);
@@ -136,10 +148,10 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
         })}
       </nav>
 
-      {/* Footer Ringkas */}
       <div className="p-3 border-t border-slate-200/80 bg-slate-50/70">
         <div className="rounded-xl bg-white border border-slate-200/80 px-3 py-2 text-[11px] text-slate-500 flex items-center justify-between">
           <span className="font-semibold text-slate-700">Pengurus</span>
+          <span>RW 031</span>
         </div>
       </div>
     </div>
@@ -147,12 +159,10 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
 
   return (
     <div className="min-h-screen bg-[#f4f6f9] text-slate-800 flex">
-      {/* Sidebar Desktop */}
       <aside className="hidden lg:block w-64 shrink-0 fixed inset-y-0 left-0 z-30">
         {renderIsiSidebar()}
       </aside>
 
-      {/* Drawer Mobile */}
       {sidebarTerbuka && (
         <div className="fixed inset-0 z-40 lg:hidden flex">
           <div
@@ -165,9 +175,7 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
         </div>
       )}
 
-      {/* Area Konten Utama */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        {/* Topbar */}
         <header className="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -190,7 +198,6 @@ export default function LayoutUtama({ menuAktif, setMenuAktif, children }) {
           </span>
         </header>
 
-        {/* Isi Halaman */}
         <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
